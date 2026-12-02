@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>오늘의 띠별 운세</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--tx:#222;--sub:#777;--ac:#c0392b;--line:#e5e0d5;--chip:#f1ece0;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17161a;--card:#222126;--tx:#eee;--sub:#a09da6;--ac:#ff7a6b;--line:#37353c;--chip:#2c2a31}}
+:root[data-theme="dark"]{--bg:#17161a;--card:#222126;--tx:#eee;--sub:#a09da6;--ac:#ff7a6b;--line:#37353c;--chip:#2c2a31}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;line-height:1.6}
+.wrap{max-width:560px;margin:0 auto;background:var(--card);min-height:100vh;padding:20px 18px 40px}
+.tag{color:var(--ac);font-weight:700;font-size:13px}
+h1{font-size:22px;margin:4px 0 2px}
+.date{color:var(--sub);font-size:13px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:22px}
+.z{border:1px solid var(--line);background:var(--chip);border-radius:14px;padding:10px 0 8px;text-align:center;cursor:pointer;font:inherit;color:inherit}
+.z .e{font-size:34px;display:block;line-height:1.2}
+.z .n{font-size:13px;font-weight:700}
+.z[aria-pressed="true"]{outline:2px solid var(--ac);background:var(--card)}
+.sec{border-top:2px solid var(--tx);padding-top:14px}
+.sec h2{font-size:18px;margin:0 0 4px}
+.sum{font-size:13px;color:var(--sub);margin:0 0 12px}
+.row{padding:11px 0;border-bottom:1px solid var(--line);font-size:15px}
+.row b{display:inline-block;min-width:62px;color:var(--ac)}
+.row small{color:var(--sub);margin-left:4px}
+.meta{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 4px}
+.meta span{font-size:12px;background:var(--chip);border-radius:999px;padding:3px 10px}
+.foot{margin-top:22px;font-size:12px;color:var(--sub)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="tag">오늘의 운세</div>
+  <h1>띠별 운세</h1>
+  <div class="date" id="date"></div>
+  <div class="grid" id="grid"></div>
+  <div class="sec">
+    <h2 id="title"></h2>
+    <p class="sum" id="sum"></p>
+    <div class="meta" id="meta"></div>
+    <div id="list"></div>
+  </div>
+  <p class="foot">※ 재미로 보는 운세이며 과학적 근거가 없습니다. 중요한 결정은 신중히 하세요.</p>
+</div>
+<script>
+var Z=[["쥐","🐭",1948],["소","🐮",1949],["호랑이","🐯",1950],["토끼","🐰",1951],["용","🐲",1952],["뱀","🐍",1953],["말","🐴",1954],["양","🐑",1955],["원숭이","🐵",1956],["닭","🐔",1957],["개","🐶",1958],["돼지","🐷",1959]];
+var P=[
+"정면으로 승부를 거는 것이 길하다. 망설이면 기회를 놓친다.",
+"마음이 흔들리니 서두르지 말고 한 템포 쉬어 가자.",
+"오랜 인연에게서 반가운 소식이 들려온다.",
+"작은 지출을 줄이면 큰 이익으로 돌아온다.",
+"새로운 일을 시작하기보다 하던 일을 마무리하는 편이 좋다.",
+"말 한마디가 오해를 부를 수 있으니 신중하게 하자.",
+"주변의 도움으로 막혔던 일이 풀린다.",
+"욕심을 내려놓으면 마음이 한결 편안해진다.",
+"뜻밖의 수입이나 선물이 생길 수 있는 날이다.",
+"건강을 챙길 때다. 무리한 일정은 피하자.",
+"가까운 사람과의 대화에서 좋은 해답을 얻는다.",
+"계획했던 일이 순조롭게 진행되니 자신감을 가져도 좋다.",
+"사소한 다툼은 먼저 양보하는 쪽이 이긴다.",
+"귀인이 나타나 방향을 잡아 준다.",
+"지금의 노력이 곧 결실로 이어진다. 꾸준함이 답이다.",
+"충동구매와 투자 권유는 한 번 더 확인하자.",
+"가족과 함께하는 시간이 큰 힘이 되는 하루다.",
+"묵혀 둔 문제를 정리하기에 좋은 날이다.",
+"감정보다 이성으로 판단하면 손해를 막을 수 있다.",
+"새로운 만남에서 좋은 기운을 얻는다."];
+var C=["대길","길","평","길","소길","평","대길","소길"];
+function h(s){var x=0;for(var i=0;i<s.length;i++){x=(x*31+s.charCodeAt(i))>>>0}return x}
+var now=new Date(),key=now.getFullYear()+"-"+(now.getMonth()+1)+"-"+now.getDate();
+var W=["일","월","화","수","목","금","토"];
+document.getElementById("date").textContent=now.getFullYear()+"년 "+(now.getMonth()+1)+"월 "+now.getDate()+"일 "+W[now.getDay()]+"요일 기준";
+var grid=document.getElementById("grid");
+Z.forEach(function(z,i){
+  var b=document.createElement("button");b.className="z";b.setAttribute("aria-pressed","false");
+  b.innerHTML='<span class="e">'+z[1]+'</span><span class="n">'+z[0]+'</span>';
+  b.onclick=function(){show(i)};grid.appendChild(b);
+});
+function show(i){
+  var z=Z[i];
+  [].forEach.call(grid.children,function(c,j){c.setAttribute("aria-pressed",j===i?"true":"false")});
+  document.getElementById("title").textContent=z[1]+" "+z[0]+"띠 운세";
+  document.getElementById("sum").textContent="출생연도별 오늘의 한 줄 운세";
+  var g=C[h(key+z[0])%C.length],lucky=(h(key+z[0]+"n")%9)+1,col=["빨강","파랑","노랑","초록","흰색","검정","보라","주황"][h(key+z[0]+"c")%8];
+  document.getElementById("meta").innerHTML="<span>종합 "+g+"</span><span>행운의 숫자 "+lucky+"</span><span>행운의 색 "+col+"</span>";
+  var html="";
+  for(var k=0;k<5;k++){
+    var y=z[2]+12*k+(k>=0?0:0);
+    // 1948 시작: 12년 간격 5개 (1948~1996 등)
+    var t=P[h(key+z[0]+y)%P.length];
+    html+='<div class="row"><b>'+y+'년생</b>'+t+'</div>';
+  }
+  var y2=z[2]+60; // 2008 이후 띠 연도는 생략
+  document.getElementById("list").innerHTML=html;
+}
+show(h(key)%12);
+</script>
+</body>
+</html>
